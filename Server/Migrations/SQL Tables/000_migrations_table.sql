@@ -1,0 +1,5 @@
+CREATE TABLE IF NOT EXISTS migrations(
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    table_name TEXT UNIQUE NOT NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
