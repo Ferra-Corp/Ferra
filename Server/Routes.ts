@@ -13,6 +13,7 @@ import { ExchangeRateController } from "./Src/Modules/Exchange Rates/exchange-ra
 import { PaymentController } from "./Src/Modules/Payments/payment.controller";
 import { PermissionController } from "./Src/Modules/Permission/permission.controller";
 import { ProjectController } from "./Src/Modules/Project/project.controller";
+import { PublicProjectController } from "./Src/Modules/PublicProject/publicProject.controller";
 import { RoleController } from "./Src/Modules/Roles/role.controller";
 import { SiteSettingController } from "./Src/Modules/Site Settings/setting.controller";
 import { TaskController } from "./Src/Modules/Tasks/task.controller";
@@ -44,6 +45,11 @@ export const Routes: Route[] = [
     name: "project",
     controller: ProjectController,
     protected: true,
+  },
+  {
+    name: "public-projects",
+    controller: PublicProjectController,
+    protected: false,
   },
   {
     name: "task",

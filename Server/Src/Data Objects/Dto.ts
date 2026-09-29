@@ -40,6 +40,8 @@ import { PermissionRepo } from "../Modules/Permission/permission.repository";
 import { PermissionServ } from "../Modules/Permission/permission.service";
 import { ProjectRepo } from "../Modules/Project/project.repository";
 import { ProjectServ } from "../Modules/Project/project.service";
+import { PublicProjectRepo } from "../Modules/PublicProject/publicProject.repository";
+import { PublicProjectServ } from "../Modules/PublicProject/publicProject.service";
 import { RoleRepo } from "../Modules/Roles/role.repository";
 import { RoleServ } from "../Modules/Roles/role.service";
 import { SiteSettingRepo } from "../Modules/Site Settings/setting.repository";
@@ -73,6 +75,7 @@ export {
 
 export const billingRepo = new BillingRepo(db);
 export const projectRepo = new ProjectRepo(db);
+export const publicProjectRepo = new PublicProjectRepo(db);
 export const taskRepo = new TaskRepo(db);
 export const authenticationRepo = new AuthenticationRepo(db);
 export const permissionRepo = new PermissionRepo(db);
@@ -88,6 +91,7 @@ export const eventsRepo = new EventRepo(db);
 
 export const billingService = new BillingServ(billingRepo, db);
 export const projectService = new ProjectServ(projectRepo, db);
+export const publicProjectService = new PublicProjectServ(publicProjectRepo);
 export const taskService = new TaskServ(taskRepo, db);
 export const authenticationService = new AuthenticationServ(authenticationRepo);
 export const permissionService = new PermissionServ(permissionRepo);

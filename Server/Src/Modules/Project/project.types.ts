@@ -17,6 +17,11 @@ export type Project = {
   railway_project_id: string | null;
   start_date: string | null;
   end_date: string | null;
+  is_published: boolean;
+  public_tagline: string | null;
+  public_url: string | null;
+  public_category: string | null;
+  display_order: number | null;
   created_at: string;
   updated_at: string | null;
   deleted_at: string | null;
@@ -37,6 +42,11 @@ export type createProjectDTO = Pick<Project, "name" | "scope"> &
       | "start_date"
       | "end_date"
       | "status"
+      | "is_published"
+      | "public_tagline"
+      | "public_url"
+      | "public_category"
+      | "display_order"
     >
   >;
 export type updateProjectDTO = Partial<createProjectDTO>;

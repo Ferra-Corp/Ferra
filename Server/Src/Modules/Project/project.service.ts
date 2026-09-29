@@ -28,6 +28,11 @@ const editableFields: (keyof createProjectDTO)[] = [
   "start_date",
   "end_date",
   "status",
+  "is_published",
+  "public_tagline",
+  "public_url",
+  "public_category",
+  "display_order",
 ];
 
 async function attachHealth(

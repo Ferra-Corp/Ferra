@@ -13,7 +13,7 @@ export class ProjectRepo implements ProjectRepository {
   async createProject(details: createProjectDTO): Promise<Project> {
     try {
       const sqlString =
-          "INSERT INTO project(name,description,photo_url,scope,status,client_id,budget,compute_cost_to_date,railway_project_id,start_date,end_date) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) RETURNING *",
+          "INSERT INTO project(name,description,photo_url,scope,status,client_id,budget,compute_cost_to_date,railway_project_id,start_date,end_date,is_published,public_tagline,public_url,public_category,display_order) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *",
         sqlQuery = await this.pg.query(sqlString, [
           details.name,
           details.description ?? null,
@@ -26,6 +26,11 @@ export class ProjectRepo implements ProjectRepository {
           details.railway_project_id ?? null,
           details.start_date ?? null,
           details.end_date ?? null,
+          details.is_published ?? false,
+          details.public_tagline ?? null,
+          details.public_url ?? null,
+          details.public_category ?? null,
+          details.display_order ?? null,
         ]);
 
       if (!sqlQuery) throw new Error("SQL Query error");
