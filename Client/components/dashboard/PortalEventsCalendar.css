@@ -1,0 +1,114 @@
+/* Scoped theme for react-big-calendar so it matches Ferra's design tokens
+   instead of its default look, and so Tailwind's global preflight reset
+   doesn't leave its buttons/tables looking broken. Only PortalEventsCalendar.tsx
+   imports this file, so nothing here reaches any other page — every rule
+   below is qualified under .ferra-rbc. */
+@import "react-big-calendar/lib/css/react-big-calendar.css";
+
+.ferra-rbc,
+.ferra-rbc * {
+  box-sizing: border-box;
+}
+
+.ferra-rbc .rbc-calendar {
+  font-family: inherit;
+  color: var(--fx-text);
+}
+
+.ferra-rbc .rbc-toolbar {
+  margin-bottom: 16px;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ferra-rbc .rbc-toolbar button {
+  appearance: none;
+  border: 1px solid rgba(var(--ink), 0.15);
+  background: var(--fx-bg);
+  color: var(--fx-text);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.ferra-rbc .rbc-toolbar button:hover {
+  background: rgba(var(--ink), 0.06);
+}
+
+.ferra-rbc .rbc-toolbar button.rbc-active {
+  background: var(--fx-accent);
+  border-color: var(--fx-accent);
+  color: #f2f2f3;
+}
+
+.ferra-rbc .rbc-toolbar button.rbc-active:hover {
+  background: var(--fx-accent-hover);
+}
+
+.ferra-rbc .rbc-toolbar-label {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fx-text);
+}
+
+.ferra-rbc .rbc-month-view {
+  border-color: rgba(var(--ink), 0.12);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ferra-rbc .rbc-header {
+  border-color: rgba(var(--ink), 0.12);
+  background: rgba(var(--ink), 0.03);
+  color: rgba(var(--ink), 0.6);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 8px 4px;
+}
+
+.ferra-rbc .rbc-month-row,
+.ferra-rbc .rbc-day-bg {
+  border-color: rgba(var(--ink), 0.1);
+}
+
+.ferra-rbc .rbc-off-range-bg {
+  background: rgba(var(--ink), 0.02);
+}
+
+.ferra-rbc .rbc-today {
+  background: rgba(89, 128, 166, 0.1);
+}
+
+.ferra-rbc .rbc-date-cell {
+  padding: 4px 8px;
+  font-size: 13px;
+  color: var(--fx-text);
+}
+
+.ferra-rbc .rbc-date-cell.rbc-off-range {
+  color: rgba(var(--ink), 0.35);
+}
+
+.ferra-rbc .rbc-event {
+  border: none;
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.ferra-rbc .rbc-event.rbc-selected {
+  outline: 2px solid var(--fx-text);
+}
+
+.ferra-rbc .rbc-show-more {
+  color: var(--fx-accent);
+  font-weight: 600;
+  font-size: 12px;
+  background: transparent;
+}
