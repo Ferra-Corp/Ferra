@@ -37,7 +37,10 @@ function generatePassword(): string {
 }
 
 async function main() {
-  const roleRes = await db.query(`SELECT id FROM role WHERE name = 'Director'`);
+  // Case-insensitive on purpose: role-name casing has drifted once already
+  // (seed files vs. a live rename through the Roles UI) — don't let this
+  // script hard-fail again the same way if it ever drifts back.
+  const roleRes = await db.query(`SELECT id FROM role WHERE name ILIKE 'director'`);
 
   if (roleRes.rowCount === 0)
     throw new Error(

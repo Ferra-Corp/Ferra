@@ -18,23 +18,34 @@ INSERT INTO permission (name, description) VALUES
   ('exchange_rate.manage', 'Create, edit, and delete exchange rate records'),
   ('payment.manage', 'Initialize payment requests against clients and invoices'),
   ('maintenance.manage', 'Create, edit, and delete maintenance periods and their proof documents'),
-  ('two_factor.override', 'Force-disable a staff or client account''s two-factor authentication when they are locked out');
+  ('two_factor.override', 'Force-disable a staff or client account''s two-factor authentication when they are locked out')
+ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO role (name, group_name, description) VALUES
-  ('director', 'staff', 'Full access across billing, projects, tasks, and staff/client invitations'),
-  ('executive', 'staff', 'Manages billing, projects, and tasks; can invite clients but not staff, and cannot delete projects'),
-  ('subordinate', 'staff', 'Manages assigned tasks only');
+  ('Director', 'staff', 'Full access across billing, projects, tasks, and staff/client invitations'),
+  ('Executive', 'staff', 'Manages billing, projects, and tasks; can invite clients but not staff, and cannot delete projects'),
+  ('Subordinate', 'staff', 'Manages assigned tasks only')
+ON CONFLICT (name) DO NOTHING;
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM role r, permission p
-WHERE r.name = 'director';
+WHERE r.name = 'Director'
+  AND NOT EXISTS (
+    SELECT 1 FROM role_permissions rp WHERE rp.role_id = r.id AND rp.permission_id = p.id
+  );
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM role r, permission p
-WHERE r.name = 'executive'
-  AND p.name IN ('billing.manage', 'project.manage', 'task.manage', 'client.invite', 'client.manage', 'invoice.manage', 'team.manage', 'contact.view', 'settings.manage', 'currency.manage', 'exchange_rate.manage', 'payment.manage', 'maintenance.manage', 'two_factor.override');
+WHERE r.name = 'Executive'
+  AND p.name IN ('billing.manage', 'project.manage', 'task.manage', 'client.invite', 'client.manage', 'invoice.manage', 'team.manage', 'contact.view', 'settings.manage', 'currency.manage', 'exchange_rate.manage', 'payment.manage', 'maintenance.manage', 'two_factor.override')
+  AND NOT EXISTS (
+    SELECT 1 FROM role_permissions rp WHERE rp.role_id = r.id AND rp.permission_id = p.id
+  );
 
 INSERT INTO role_permissions (role_id, permission_id)
 SELECT r.id, p.id FROM role r, permission p
-WHERE r.name = 'subordinate'
-  AND p.name = 'task.manage';
+WHERE r.name = 'Subordinate'
+  AND p.name = 'task.manage'
+  AND NOT EXISTS (
+    SELECT 1 FROM role_permissions rp WHERE rp.role_id = r.id AND rp.permission_id = p.id
+  );
