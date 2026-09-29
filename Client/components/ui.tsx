@@ -177,17 +177,20 @@ export function WorkCard({
   body,
   placeholder,
   src,
+  href,
 }: {
-  tag: string
+  tag?: string | null
   title: string
-  body: string
+  body?: string | null
   placeholder: string
-  src?: string | StaticImport
+  src?: string | StaticImport | null
+  href?: string | null
 }) {
-  return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
-      <ImageSlot placeholder={placeholder} src={src} alt={title} />
-      <span className="tag">{tag}</span>
+  const content = (
+    <>
+      <Corners />
+      <ImageSlot placeholder={placeholder} src={src ?? undefined} alt={title} />
+      {tag && <span className="tag">{tag}</span>}
       <h3
         style={{
           fontSize: 18,
@@ -197,11 +200,39 @@ export function WorkCard({
       >
         {title}
       </h3>
-      <p
-        style={{ fontSize: 14, lineHeight: 1.6, color: muted(0.8), margin: 0 }}
+      {body && (
+        <p
+          style={{ fontSize: 14, lineHeight: 1.6, color: muted(0.8), margin: 0 }}
+        >
+          {body}
+        </p>
+      )}
+    </>
+  )
+
+  const style: CSSProperties = {
+    display: "flex",
+    flexDirection: "column",
+    gap: 14,
+    padding: 20,
+  }
+
+  if (href)
+    return (
+      <a
+        href={href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="frame"
+        style={{ ...style, textDecoration: "none", color: "inherit" }}
       >
-        {body}
-      </p>
+        {content}
+      </a>
+    )
+
+  return (
+    <div className="frame" style={style}>
+      {content}
     </div>
   )
 }

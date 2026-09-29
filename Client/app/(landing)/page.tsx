@@ -13,7 +13,10 @@ import {
 } from "@/components/ui"
 import { contacts } from "@/lib/contacts"
 import { getPublishedTestimonials } from "@/_lib/Server/testimonials"
+import { getPublishedProjects } from "@/_lib/Server/publicProjects"
 import FerraPOS from "@/public/FerraPOS.png"
+
+const FEATURED_WORK_COUNT = 4
 
 const stats = [
   { value: "4", label: "Core services" },
@@ -71,21 +74,6 @@ const phases = [
   },
 ]
 
-const work = [
-  {
-    title: "Portal & billing rebuild",
-    body: "A role-based internal portal replacing a spreadsheet-driven billing process.",
-  },
-  {
-    title: "Client-facing portal",
-    body: "A restricted client view scoped to each account's own projects and invoices.",
-  },
-  {
-    title: "Legacy ERP migration",
-    body: "Moving a decade of operations data off a broken ERP without stopping the business.",
-  },
-]
-
 const principles = [
   {
     title: "01 · Engineers on the call",
@@ -113,7 +101,11 @@ const statLabel = {
 }
 
 export default async function HomePage() {
-  const testimonials = await getPublishedTestimonials()
+  const [testimonials, allProjects] = await Promise.all([
+    getPublishedTestimonials(),
+    getPublishedProjects(),
+  ])
+  const work = allProjects.slice(0, FEATURED_WORK_COUNT)
 
   return (
     <div className="container">
@@ -325,22 +317,31 @@ export default async function HomePage() {
           portal, and the client view — sharing one auth system and one data
           model, no duct tape between them.
         </p>
-        <div
-          style={{
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))",
-            gap: 24,
-          }}
-        >
-          {work.map((w) => (
-            <WorkCard
-              key={w.title}
-              tag="Case study"
-              placeholder="Drop a case study image"
-              {...w}
-            />
-          ))}
-        </div>
+        {work.length === 0 ? (
+          <p style={{ fontSize: 14, color: muted(0.6) }}>
+            Case studies are on their way.
+          </p>
+        ) : (
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit,minmax(260px,1fr))",
+              gap: 24,
+            }}
+          >
+            {work.map((w) => (
+              <WorkCard
+                key={w.id}
+                tag={w.public_category}
+                title={w.name}
+                body={w.public_tagline}
+                placeholder={`Drop a ${w.name} shot`}
+                src={w.photo_url}
+                href={w.public_url}
+              />
+            ))}
+          </div>
+        )}
       </Reveal>
 
       <Reveal style={{ padding: "16px 0 64px" }}>

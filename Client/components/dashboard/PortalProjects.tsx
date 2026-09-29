@@ -9,6 +9,7 @@ import { formatDate } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
+import { Checkbox } from "@/components/ui/checkbox"
 import {
   Dialog,
   DialogClose,
@@ -64,6 +65,12 @@ function ProjectFormDialog({
     railway_project_id: string | null
     start_date: string | null
     end_date: string | null
+    is_published: boolean
+    public_tagline: string | null
+    public_url: string | null
+    public_category: string | null
+    display_order: number | null
+    photo_url: string | null
   }) => Promise<void>
 }) {
   const [name, setName] = useState("")
@@ -75,6 +82,12 @@ function ProjectFormDialog({
   const [railwayProjectId, setRailwayProjectId] = useState("")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [isPublished, setIsPublished] = useState(false)
+  const [publicTagline, setPublicTagline] = useState("")
+  const [publicUrl, setPublicUrl] = useState("")
+  const [publicCategory, setPublicCategory] = useState("")
+  const [displayOrder, setDisplayOrder] = useState("")
+  const [photoUrl, setPhotoUrl] = useState("")
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -90,6 +103,12 @@ function ProjectFormDialog({
     setRailwayProjectId(project?.railway_project_id ?? "")
     setStartDate(project?.start_date?.slice(0, 10) ?? "")
     setEndDate(project?.end_date?.slice(0, 10) ?? "")
+    setIsPublished(project?.is_published ?? false)
+    setPublicTagline(project?.public_tagline ?? "")
+    setPublicUrl(project?.public_url ?? "")
+    setPublicCategory(project?.public_category ?? "")
+    setDisplayOrder(project?.display_order?.toString() ?? "")
+    setPhotoUrl(project?.photo_url ?? "")
     setError(null)
   }, [open, project])
 
@@ -112,6 +131,12 @@ function ProjectFormDialog({
         railway_project_id: railwayProjectId.trim() || null,
         start_date: startDate || null,
         end_date: endDate || null,
+        is_published: isPublished,
+        public_tagline: publicTagline.trim() || null,
+        public_url: publicUrl.trim() || null,
+        public_category: publicCategory.trim() || null,
+        display_order: displayOrder.trim() ? Number(displayOrder) : null,
+        photo_url: photoUrl.trim() || null,
       })
       onOpenChange(false)
     } catch (err) {
@@ -247,6 +272,76 @@ function ProjectFormDialog({
               <DateField value={endDate} onChange={setEndDate} />
             </div>
           </div>
+
+          <hr className="border-[rgba(var(--ink),.1)]" />
+
+          <div className="grid gap-1.5">
+            <Label htmlFor="project-photo" className="text-[13px] font-medium">
+              Public photo URL
+            </Label>
+            <Input
+              id="project-photo"
+              value={photoUrl}
+              onChange={(e) => setPhotoUrl(e.target.value)}
+              placeholder="https://…"
+            />
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="grid gap-1.5">
+              <Label htmlFor="project-public-category" className="text-[13px] font-medium">
+                Public category
+              </Label>
+              <Input
+                id="project-public-category"
+                value={publicCategory}
+                onChange={(e) => setPublicCategory(e.target.value)}
+                placeholder="Own product, Case study…"
+              />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="project-public-url" className="text-[13px] font-medium">
+                Link (optional)
+              </Label>
+              <Input
+                id="project-public-url"
+                value={publicUrl}
+                onChange={(e) => setPublicUrl(e.target.value)}
+                placeholder="https://…"
+              />
+            </div>
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="project-public-tagline" className="text-[13px] font-medium">
+              Public tagline
+            </Label>
+            <textarea
+              id="project-public-tagline"
+              value={publicTagline}
+              onChange={(e) => setPublicTagline(e.target.value)}
+              rows={2}
+              className={textareaClass}
+              placeholder="Shown on the public site — separate from the internal description above."
+            />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor="project-display-order" className="text-[13px] font-medium">
+              Display order
+            </Label>
+            <Input
+              id="project-display-order"
+              type="number"
+              value={displayOrder}
+              onChange={(e) => setDisplayOrder(e.target.value)}
+              placeholder="0"
+            />
+          </div>
+          <label className="group/field-label flex items-center gap-2 text-[13px] font-medium">
+            <Checkbox
+              checked={isPublished}
+              onCheckedChange={(checked) => setIsPublished(checked === true)}
+            />
+            Published on the public site
+          </label>
           {error && <p className="text-xs text-destructive">{error}</p>}
           <DialogFooter className="mt-2">
             <DialogClose render={<Button type="button" variant="outline" />}>
@@ -352,6 +447,12 @@ export function PortalProjects() {
     railway_project_id: string | null
     start_date: string | null
     end_date: string | null
+    is_published: boolean
+    public_tagline: string | null
+    public_url: string | null
+    public_category: string | null
+    display_order: number | null
+    photo_url: string | null
   }) => {
     if (editingProject) await updateProject(editingProject.id, dto)
     else await createProject(dto)
@@ -420,6 +521,10 @@ export function PortalProjects() {
                 <StatusBadge
                   label={STATUS_LABEL[project.status]}
                   tone={STATUS_TONE[project.status]}
+                />
+                <StatusBadge
+                  label={project.is_published ? "Published" : "Hidden"}
+                  tone={project.is_published ? "positive" : "neutral"}
                 />
                 <span className="shrink-0 text-right text-[13px] text-[rgba(var(--ink),.6)] sm:w-[100px]">
                   {project.budget ? Number(project.budget).toLocaleString() : "—"}
