@@ -52,7 +52,7 @@ export function ForgotPasswordForm() {
         title="Forgot password"
         description="Enter your email and we'll send a reset link."
       />
-      <form onSubmit={onSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={onSubmit} className="flex flex-col gap-4.5">
         <AuthField
           id="email"
           name="email"

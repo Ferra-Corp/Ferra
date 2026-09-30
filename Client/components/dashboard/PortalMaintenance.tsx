@@ -150,7 +150,10 @@ function MaintenanceFormDialog({
         </DialogHeader>
         <form onSubmit={submit} className="flex flex-col gap-3">
           <div className="grid gap-1.5">
-            <Label htmlFor="maintenance-title" className="text-[13px] font-medium">
+            <Label
+              htmlFor="maintenance-title"
+              className="text-[13px] font-medium"
+            >
               Title
             </Label>
             <Input
@@ -162,7 +165,10 @@ function MaintenanceFormDialog({
           </div>
           {!maintenance && (
             <div className="grid gap-1.5">
-              <Label htmlFor="maintenance-client" className="text-[13px] font-medium">
+              <Label
+                htmlFor="maintenance-client"
+                className="text-[13px] font-medium"
+              >
                 Client
               </Label>
               <select
@@ -174,7 +180,9 @@ function MaintenanceFormDialog({
                 }}
                 className={selectClass}
               >
-                {clients.length === 0 && <option value="">No clients yet</option>}
+                {clients.length === 0 && (
+                  <option value="">No clients yet</option>
+                )}
                 {clients.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.company_name}
@@ -184,7 +192,10 @@ function MaintenanceFormDialog({
             </div>
           )}
           <div className="grid gap-1.5">
-            <Label htmlFor="maintenance-project" className="text-[13px] font-medium">
+            <Label
+              htmlFor="maintenance-project"
+              className="text-[13px] font-medium"
+            >
               Project (optional)
             </Label>
             <select
@@ -212,7 +223,10 @@ function MaintenanceFormDialog({
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="maintenance-status" className="text-[13px] font-medium">
+            <Label
+              htmlFor="maintenance-status"
+              className="text-[13px] font-medium"
+            >
               Status
             </Label>
             <select
@@ -229,7 +243,10 @@ function MaintenanceFormDialog({
             </select>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="maintenance-description" className="text-[13px] font-medium">
+            <Label
+              htmlFor="maintenance-description"
+              className="text-[13px] font-medium"
+            >
               Description (optional)
             </Label>
             <textarea
@@ -247,7 +264,11 @@ function MaintenanceFormDialog({
               Cancel
             </DialogClose>
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : maintenance ? "Save changes" : "Create period"}
+              {pending
+                ? "Saving…"
+                : maintenance
+                  ? "Save changes"
+                  : "Create period"}
             </Button>
           </DialogFooter>
         </form>
@@ -364,7 +385,9 @@ function DocumentFormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{document ? "Edit document" : "New document"}</DialogTitle>
+          <DialogTitle>
+            {document ? "Edit document" : "New document"}
+          </DialogTitle>
           <DialogDescription>
             {document
               ? "Update this document's details."
@@ -384,7 +407,10 @@ function DocumentFormDialog({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="document-category" className="text-[13px] font-medium">
+            <Label
+              htmlFor="document-category"
+              className="text-[13px] font-medium"
+            >
               Category (optional)
             </Label>
             <Input
@@ -405,12 +431,16 @@ function DocumentFormDialog({
               placeholder="https://res.cloudinary.com/…"
             />
             <p className="text-[11px] text-[rgba(var(--ink),.5)]">
-              Must be an existing Cloudinary-hosted asset — the backend verifies it.
+              Must be an existing Cloudinary-hosted asset — the backend verifies
+              it.
             </p>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="document-amount" className="text-[13px] font-medium">
+              <Label
+                htmlFor="document-amount"
+                className="text-[13px] font-medium"
+              >
                 Amount (optional)
               </Label>
               <Input
@@ -422,7 +452,10 @@ function DocumentFormDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="document-currency" className="text-[13px] font-medium">
+              <Label
+                htmlFor="document-currency"
+                className="text-[13px] font-medium"
+              >
                 Currency
               </Label>
               <select
@@ -441,11 +474,16 @@ function DocumentFormDialog({
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label className="text-[13px] font-medium">Document date (optional)</Label>
+            <Label className="text-[13px] font-medium">
+              Document date (optional)
+            </Label>
             <DateField value={documentDate} onChange={setDocumentDate} />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="document-description" className="text-[13px] font-medium">
+            <Label
+              htmlFor="document-description"
+              className="text-[13px] font-medium"
+            >
               Description (optional)
             </Label>
             <textarea
@@ -494,9 +532,8 @@ function MaintenanceDocumentsPanel({
   onDelete: (id: string) => void
 }) {
   const [formOpen, setFormOpen] = useState(false)
-  const [editingDocument, setEditingDocument] = useState<MaintenanceDocument | null>(
-    null
-  )
+  const [editingDocument, setEditingDocument] =
+    useState<MaintenanceDocument | null>(null)
 
   const openCreate = () => {
     setEditingDocument(null)
@@ -512,11 +549,15 @@ function MaintenanceDocumentsPanel({
     dto: createMaintenanceDocumentDTO | updateMaintenanceDocumentDTO
   ) => {
     if (editingDocument) await onUpdate(editingDocument.id, dto)
-    else await onCreate({ ...dto, maintenance_id: maintenanceId } as createMaintenanceDocumentDTO)
+    else
+      await onCreate({
+        ...dto,
+        maintenance_id: maintenanceId,
+      } as createMaintenanceDocumentDTO)
   }
 
   return (
-    <div className="ml-4 flex flex-col gap-2 border-l border-[rgba(var(--ink),.12)] py-3 pl-4 sm:ml-[52px]">
+    <div className="ml-4 flex flex-col gap-2 border-l border-[rgba(var(--ink),.12)] py-3 pl-4 sm:ml-13">
       <div className="flex items-center justify-between">
         <p className="text-[12px] font-medium text-[rgba(var(--ink),.6)]">
           Documents{documents.length > 0 ? ` (${documents.length})` : ""}
@@ -542,7 +583,7 @@ function MaintenanceDocumentsPanel({
             className="flex items-center gap-3 rounded-lg border border-[rgba(var(--ink),.1)] bg-[rgba(var(--ink),.02)] px-4 py-2.5"
           >
             <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium text-[var(--fx-text)]">
+              <p className="truncate text-[13px] font-medium text-(--fx-text)">
                 {doc.title}
               </p>
               <p className="mt-0.5 truncate text-[11px] text-[rgba(var(--ink),.5)]">
@@ -559,7 +600,7 @@ function MaintenanceDocumentsPanel({
               rel="noopener noreferrer"
               aria-label={`Open ${doc.title}`}
               title="Open document"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-[var(--fx-text)]"
+              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-(--fx-text)"
             >
               <ExternalLink className="h-3.5 w-3.5" />
             </a>
@@ -570,11 +611,14 @@ function MaintenanceDocumentsPanel({
                   aria-label={`Edit ${doc.title}`}
                   title="Edit"
                   onClick={() => openEdit(doc)}
-                  className="flex h-7 w-7 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-[var(--fx-text)]"
+                  className="flex h-7 w-7 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-(--fx-text)"
                 >
                   <Pencil className="h-3.5 w-3.5" />
                 </button>
-                <DeleteButton label={doc.title} onConfirm={() => onDelete(doc.id)} />
+                <DeleteButton
+                  label={doc.title}
+                  onConfirm={() => onDelete(doc.id)}
+                />
               </div>
             )}
           </div>
@@ -618,9 +662,8 @@ export function PortalMaintenance() {
   const [clientFilter, setClientFilter] = useState("all")
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [formOpen, setFormOpen] = useState(false)
-  const [editingMaintenance, setEditingMaintenance] = useState<Maintenance | null>(
-    null
-  )
+  const [editingMaintenance, setEditingMaintenance] =
+    useState<Maintenance | null>(null)
 
   const permissions =
     session?.type === "staff" ? session.profile.permissions : []
@@ -647,7 +690,10 @@ export function PortalMaintenance() {
     () => Object.fromEntries(projects.map((p) => [p.id, p.name])),
     [projects]
   )
-  const currencyCodes = useMemo(() => currencies.map((c) => c.code), [currencies])
+  const currencyCodes = useMemo(
+    () => currencies.map((c) => c.code),
+    [currencies]
+  )
 
   const filtered = useMemo(
     () =>
@@ -686,9 +732,14 @@ export function PortalMaintenance() {
     setFormOpen(true)
   }
 
-  const handleSubmit = async (dto: createMaintenanceDTO | updateMaintenanceDTO) => {
+  const handleSubmit = async (
+    dto: createMaintenanceDTO | updateMaintenanceDTO
+  ) => {
     if (editingMaintenance)
-      await updateMaintenance(editingMaintenance.id, dto as updateMaintenanceDTO)
+      await updateMaintenance(
+        editingMaintenance.id,
+        dto as updateMaintenanceDTO
+      )
     else await createMaintenance(dto as createMaintenanceDTO)
   }
 
@@ -750,7 +801,7 @@ export function PortalMaintenance() {
             return (
               <div
                 key={maintenance.id}
-                className="rounded-xl border border-[rgba(var(--ink),.12)] bg-[var(--fx-bg)]"
+                className="rounded-xl border border-[rgba(var(--ink),.12)] bg-(--fx-bg)"
               >
                 <div className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center sm:gap-4">
                   <div className="flex min-w-0 items-center gap-4 sm:flex-1">
@@ -770,7 +821,7 @@ export function PortalMaintenance() {
                       <Wrench className="h-4 w-4" />
                     </span>
                     <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14px] font-medium text-[var(--fx-text)]">
+                      <p className="truncate text-[14px] font-medium text-(--fx-text)">
                         {maintenance.title}
                       </p>
                       <p className="mt-0.5 truncate text-[12px] text-[rgba(var(--ink),.5)]">
@@ -795,7 +846,7 @@ export function PortalMaintenance() {
                           aria-label={`Edit ${maintenance.title}`}
                           title="Edit"
                           onClick={() => openEdit(maintenance)}
-                          className="flex h-8 w-8 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-[var(--fx-text)]"
+                          className="flex h-8 w-8 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-(--fx-text)"
                         >
                           <Pencil className="h-4 w-4" />
                         </button>

@@ -40,13 +40,16 @@ function sortTestimonials(testimonials: Testimonial[]): Testimonial[] {
 
 function RatingStars({ rating }: { rating: number }) {
   return (
-    <div className="flex items-center gap-0.5" aria-label={`${rating} out of 5 stars`}>
+    <div
+      className="flex items-center gap-0.5"
+      aria-label={`${rating} out of 5 stars`}
+    >
       {[1, 2, 3, 4, 5].map((n) => (
         <Star
           key={n}
           className={`h-3.5 w-3.5 ${
             n <= rating
-              ? "fill-[var(--fx-accent)] text-[var(--fx-accent)]"
+              ? "fill-(--fx-accent) text-(--fx-accent)"
               : "text-[rgba(var(--ink),.2)]"
           }`}
         />
@@ -75,7 +78,7 @@ function RatingInput({
           <Star
             className={`h-5 w-5 ${
               n <= value
-                ? "fill-[var(--fx-accent)] text-[var(--fx-accent)]"
+                ? "fill-(--fx-accent) text-(--fx-accent)"
                 : "text-[rgba(var(--ink),.25)]"
             }`}
           />
@@ -204,10 +207,16 @@ function TestimonialFormDialog({
               : "Add a testimonial to feature on the public site."}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto">
+        <form
+          onSubmit={submit}
+          className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto"
+        >
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="testimonial-name" className="text-[13px] font-medium">
+              <Label
+                htmlFor="testimonial-name"
+                className="text-[13px] font-medium"
+              >
                 Name
               </Label>
               <Input
@@ -218,7 +227,10 @@ function TestimonialFormDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="testimonial-company" className="text-[13px] font-medium">
+              <Label
+                htmlFor="testimonial-company"
+                className="text-[13px] font-medium"
+              >
                 Company
               </Label>
               <Input
@@ -230,7 +242,10 @@ function TestimonialFormDialog({
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="testimonial-attribution" className="text-[13px] font-medium">
+            <Label
+              htmlFor="testimonial-attribution"
+              className="text-[13px] font-medium"
+            >
               Attribution
             </Label>
             <Input
@@ -241,7 +256,10 @@ function TestimonialFormDialog({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="testimonial-quote" className="text-[13px] font-medium">
+            <Label
+              htmlFor="testimonial-quote"
+              className="text-[13px] font-medium"
+            >
               Quote
             </Label>
             <textarea
@@ -259,7 +277,7 @@ function TestimonialFormDialog({
           <div className="grid gap-1.5">
             <Label className="text-[13px] font-medium">Profile photo</Label>
             <div className="flex items-center gap-3">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--fx-tint)] text-[var(--fx-deep)]">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-full bg-(--fx-tint) text-(--fx-deep)">
                 {profileUrl ? (
                   <Image
                     src={profileUrl}
@@ -311,7 +329,10 @@ function TestimonialFormDialog({
             </p>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="testimonial-order" className="text-[13px] font-medium">
+            <Label
+              htmlFor="testimonial-order"
+              className="text-[13px] font-medium"
+            >
               Display order
             </Label>
             <Input
@@ -403,11 +424,11 @@ export function PortalTestimonials() {
     deleteTestimonial,
   } = usePortalTestimonial()
   const [formOpen, setFormOpen] = useState(false)
-  const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(
-    null
-  )
+  const [editingTestimonial, setEditingTestimonial] =
+    useState<Testimonial | null>(null)
 
-  const permissions = session?.type === "staff" ? session.profile.permissions : []
+  const permissions =
+    session?.type === "staff" ? session.profile.permissions : []
   const canManage = permissions.includes("testimonial.manage")
 
   useEffect(() => {
@@ -469,10 +490,10 @@ export function PortalTestimonials() {
           {sorted.map((testimonial) => (
             <div
               key={testimonial.id}
-              className="flex flex-col gap-3 rounded-xl border border-[rgba(var(--ink),.12)] bg-[var(--fx-bg)] p-5"
+              className="flex flex-col gap-3 rounded-xl border border-[rgba(var(--ink),.12)] bg-(--fx-bg) p-5"
             >
               <div className="flex items-start gap-3">
-                <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-full bg-[var(--fx-tint)] text-[var(--fx-deep)]">
+                <span className="flex h-12 w-12 shrink-0 overflow-hidden rounded-full bg-(--fx-tint) text-(--fx-deep)">
                   {testimonial.profile_url ? (
                     <Image
                       src={testimonial.profile_url}
@@ -488,7 +509,7 @@ export function PortalTestimonials() {
                   )}
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-[14px] font-medium text-[var(--fx-text)]">
+                  <p className="truncate text-[14px] font-medium text-(--fx-text)">
                     {testimonial.name}
                   </p>
                   <p className="truncate text-[13px] text-[rgba(var(--ink),.6)]">
@@ -504,7 +525,7 @@ export function PortalTestimonials() {
                       aria-label={`Edit testimonial from ${testimonial.name}`}
                       title="Edit"
                       onClick={() => openEdit(testimonial)}
-                      className="flex h-8 w-8 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-[var(--fx-text)]"
+                      className="flex h-8 w-8 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-(--fx-text)"
                     >
                       <Pencil className="h-4 w-4" />
                     </button>

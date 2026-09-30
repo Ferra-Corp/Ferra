@@ -209,4 +209,50 @@ export class ProposalServ implements ProposalService {
       throw error;
     }
   }
+
+  async respondToProposal(
+    proposalId: string,
+    clientId: string,
+    status: unknown,
+  ): Promise<Proposal> {
+    try {
+      if (!proposalId)
+        throw new ServiceError("Proposal id must be provided", 400);
+
+      if (status !== "accepted" && status !== "rejected")
+        throw new ServiceError(
+          "status must be 'accepted' or 'rejected'",
+          400,
+        );
+
+      const currentProposal = await this.repo.getProposal(proposalId);
+
+      if (!currentProposal || currentProposal.client_id != clientId)
+        throw new ServiceError("Proposal not found", 404);
+
+      if (currentProposal.status != "sent")
+        throw new ServiceError(
+          `Cannot respond to a proposal that is ${currentProposal.status}`,
+          400,
+        );
+
+      const updatedProposal = await this.repo.editProposal(proposalId, {
+        status,
+      });
+
+      await recordAudit({
+        entity_type: "proposal",
+        entity_id: proposalId,
+        action: status === "accepted" ? "accept" : "reject",
+        actor_type: "client",
+        user_id: clientId,
+        old_values: { status: currentProposal.status },
+        new_values: { status },
+      });
+
+      return updatedProposal;
+    } catch (error) {
+      throw error;
+    }
+  }
 }

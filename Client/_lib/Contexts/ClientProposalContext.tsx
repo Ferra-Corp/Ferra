@@ -1,7 +1,11 @@
 "use client"
 
 import { createContext, useCallback, useContext, useState } from "react"
-import type { Proposal, ProposalFilters } from "@/_lib/Types/proposal.types"
+import type {
+  Proposal,
+  ProposalFilters,
+  ProposalStatus,
+} from "@/_lib/Types/proposal.types"
 
 type ClientProposalContextValue = {
   proposals: Proposal[]
@@ -9,14 +13,18 @@ type ClientProposalContextValue = {
   error: string | null
   fetchProposals: (filters?: ProposalFilters) => Promise<void>
   fetchProposal: (id: string) => Promise<Proposal>
+  respondToProposal: (
+    id: string,
+    status: Extract<ProposalStatus, "accepted" | "rejected">
+  ) => Promise<Proposal>
 }
 
 const ClientProposalContext = createContext<ClientProposalContextValue | null>(
   null
 )
 
-async function apiFetch<T>(path: string): Promise<T> {
-  const response = await fetch(path),
+async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+  const response = await fetch(path, options),
     data = await response.json().catch(() => null)
 
   if (!response.ok) throw new Error(data?.error ?? "Request failed")
@@ -60,12 +68,34 @@ export function ClientProposalProvider({
     []
   )
 
+  const respondToProposal = useCallback(
+    async (
+      id: string,
+      status: Extract<ProposalStatus, "accepted" | "rejected">
+    ) => {
+      const updated = await apiFetch<Proposal>(
+        `/api/client/proposals/${id}/respond`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ status }),
+        }
+      )
+
+      setProposals((prev) => prev.map((p) => (p.id === id ? updated : p)))
+
+      return updated
+    },
+    []
+  )
+
   const value: ClientProposalContextValue = {
     proposals,
     loading,
     error,
     fetchProposals,
     fetchProposal,
+    respondToProposal,
   }
 
   return (

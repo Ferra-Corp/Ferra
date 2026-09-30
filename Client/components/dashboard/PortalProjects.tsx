@@ -157,7 +157,10 @@ function ProjectFormDialog({
               : "Add a new internal or client project."}
           </DialogDescription>
         </DialogHeader>
-        <form onSubmit={submit} className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto">
+        <form
+          onSubmit={submit}
+          className="flex max-h-[70vh] flex-col gap-3 overflow-y-auto"
+        >
           <div className="grid gap-1.5">
             <Label htmlFor="project-name" className="text-[13px] font-medium">
               Name
@@ -170,7 +173,10 @@ function ProjectFormDialog({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="project-description" className="text-[13px] font-medium">
+            <Label
+              htmlFor="project-description"
+              className="text-[13px] font-medium"
+            >
               Description
             </Label>
             <textarea
@@ -183,7 +189,10 @@ function ProjectFormDialog({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="project-scope" className="text-[13px] font-medium">
+              <Label
+                htmlFor="project-scope"
+                className="text-[13px] font-medium"
+              >
                 Scope
               </Label>
               <select
@@ -200,7 +209,10 @@ function ProjectFormDialog({
               </select>
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="project-status" className="text-[13px] font-medium">
+              <Label
+                htmlFor="project-status"
+                className="text-[13px] font-medium"
+              >
                 Status
               </Label>
               <select
@@ -237,7 +249,10 @@ function ProjectFormDialog({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="project-budget" className="text-[13px] font-medium">
+              <Label
+                htmlFor="project-budget"
+                className="text-[13px] font-medium"
+              >
                 Budget
               </Label>
               <Input
@@ -251,7 +266,10 @@ function ProjectFormDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="project-railway" className="text-[13px] font-medium">
+              <Label
+                htmlFor="project-railway"
+                className="text-[13px] font-medium"
+              >
                 Railway project ID
               </Label>
               <Input
@@ -288,7 +306,10 @@ function ProjectFormDialog({
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div className="grid gap-1.5">
-              <Label htmlFor="project-public-category" className="text-[13px] font-medium">
+              <Label
+                htmlFor="project-public-category"
+                className="text-[13px] font-medium"
+              >
                 Public category
               </Label>
               <Input
@@ -299,7 +320,10 @@ function ProjectFormDialog({
               />
             </div>
             <div className="grid gap-1.5">
-              <Label htmlFor="project-public-url" className="text-[13px] font-medium">
+              <Label
+                htmlFor="project-public-url"
+                className="text-[13px] font-medium"
+              >
                 Link (optional)
               </Label>
               <Input
@@ -311,7 +335,10 @@ function ProjectFormDialog({
             </div>
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="project-public-tagline" className="text-[13px] font-medium">
+            <Label
+              htmlFor="project-public-tagline"
+              className="text-[13px] font-medium"
+            >
               Public tagline
             </Label>
             <textarea
@@ -324,7 +351,10 @@ function ProjectFormDialog({
             />
           </div>
           <div className="grid gap-1.5">
-            <Label htmlFor="project-display-order" className="text-[13px] font-medium">
+            <Label
+              htmlFor="project-display-order"
+              className="text-[13px] font-medium"
+            >
               Display order
             </Label>
             <Input
@@ -348,7 +378,11 @@ function ProjectFormDialog({
               Cancel
             </DialogClose>
             <Button type="submit" disabled={pending}>
-              {pending ? "Saving…" : project ? "Save changes" : "Create project"}
+              {pending
+                ? "Saving…"
+                : project
+                  ? "Save changes"
+                  : "Create project"}
             </Button>
           </DialogFooter>
         </form>
@@ -400,11 +434,19 @@ function DeleteProjectButton({
 
 export function PortalProjects() {
   const { session } = useAuth()
-  const { projects, loading, error, fetchProjects, createProject, updateProject, deleteProject } =
-    usePortalProject()
+  const {
+    projects,
+    loading,
+    error,
+    fetchProjects,
+    createProject,
+    updateProject,
+    deleteProject,
+  } = usePortalProject()
   const [clients, setClients] = useState<ClientOption[]>([])
   const [formOpen, setFormOpen] = useState(false)
-  const [editingProject, setEditingProject] = useState<ProjectWithHealth | null>(null)
+  const [editingProject, setEditingProject] =
+    useState<ProjectWithHealth | null>(null)
 
   const permissions =
     session?.type === "staff" ? session.profile.permissions : []
@@ -459,7 +501,8 @@ export function PortalProjects() {
   }
 
   const sorted = [...projects].sort(
-    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    (a, b) =>
+      new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
   )
 
   return (
@@ -491,16 +534,16 @@ export function PortalProjects() {
           {sorted.map((project) => (
             <div
               key={project.id}
-              className="flex flex-col gap-3 rounded-xl border border-[rgba(var(--ink),.12)] bg-[var(--fx-bg)] px-5 py-4 sm:flex-row sm:items-center sm:gap-4"
+              className="flex flex-col gap-3 rounded-xl border border-[rgba(var(--ink),.12)] bg-(--fx-bg) px-5 py-4 sm:flex-row sm:items-center sm:gap-4"
             >
               <div className="flex min-w-0 items-center gap-4 sm:flex-1">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--fx-tint)] text-[var(--fx-deep)]">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-(--fx-tint) text-(--fx-deep)">
                   <FolderKanban className="h-4 w-4" />
                 </span>
                 <div className="min-w-0 flex-1">
                   <Link
                     href={`/portal/projects/${project.id}`}
-                    className="truncate text-[14px] font-medium text-[var(--fx-text)] hover:underline"
+                    className="truncate text-[14px] font-medium text-(--fx-text) hover:underline"
                   >
                     {project.name}
                   </Link>
@@ -526,10 +569,12 @@ export function PortalProjects() {
                   label={project.is_published ? "Published" : "Hidden"}
                   tone={project.is_published ? "positive" : "neutral"}
                 />
-                <span className="shrink-0 text-right text-[13px] text-[rgba(var(--ink),.6)] sm:w-[100px]">
-                  {project.budget ? Number(project.budget).toLocaleString() : "—"}
+                <span className="shrink-0 text-right text-[13px] text-[rgba(var(--ink),.6)] sm:w-25">
+                  {project.budget
+                    ? Number(project.budget).toLocaleString()
+                    : "—"}
                 </span>
-                <span className="shrink-0 text-right text-[12px] text-[rgba(var(--ink),.5)] sm:w-[90px]">
+                <span className="shrink-0 text-right text-[12px] text-[rgba(var(--ink),.5)] sm:w-22.5">
                   {project.end_date ? formatDate(project.end_date) : "—"}
                 </span>
                 {(canManage || canDelete) && (
@@ -540,7 +585,7 @@ export function PortalProjects() {
                         aria-label={`Edit ${project.name}`}
                         title="Edit"
                         onClick={() => openEdit(project)}
-                        className="flex h-8 w-8 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-[var(--fx-text)]"
+                        className="flex h-8 w-8 items-center justify-center rounded-full text-[rgba(var(--ink),.5)] transition-colors hover:bg-[rgba(var(--ink),.07)] hover:text-(--fx-text)"
                       >
                         <Pencil className="h-4 w-4" />
                       </button>

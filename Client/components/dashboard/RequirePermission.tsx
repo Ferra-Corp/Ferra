@@ -11,14 +11,15 @@ export function RequirePermission({
   children: React.ReactNode
 }) {
   const { session } = useAuth()
-  const permissions = session?.type === "staff" ? session.profile.permissions : []
+  const permissions =
+    session?.type === "staff" ? session.profile.permissions : []
   const allowed = anyOf.some((p) => permissions.includes(p))
 
   if (!allowed) {
     return (
       <div className="flex flex-col items-center gap-3 py-24 text-center">
         <ShieldAlert className="h-8 w-8 text-[rgba(var(--ink),.4)]" />
-        <p className="text-[15px] font-medium text-[var(--fx-text)]">
+        <p className="text-[15px] font-medium text-(--fx-text)">
           You don&apos;t have access to this page
         </p>
         <p className="max-w-sm text-[13px] text-[rgba(var(--ink),.6)]">

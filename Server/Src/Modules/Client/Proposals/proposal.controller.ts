@@ -61,7 +61,28 @@ export const ProposalController = async (
 
         HttpResponse(201, false, newProposal, response);
         break;
-      case "PATCH":
+      case "PATCH": {
+        const resourceId = pathnames[2],
+          subResource = pathnames[3];
+
+        if (resourceId && subResource == "respond") {
+          if (auth.type != "client")
+            throw new ServiceError(
+              "Only a client can respond to a proposal",
+              403,
+            );
+
+          const respondBody = await getRequestBody(request),
+            respondedProposal = await service.respondToProposal(
+              resourceId,
+              auth.sub,
+              respondBody?.status,
+            );
+
+          HttpResponse(200, false, respondedProposal, response);
+          break;
+        }
+
         requirePermission(auth, "proposal.manage");
 
         const patchId = ResourceId(pathnames),
@@ -74,6 +95,7 @@ export const ProposalController = async (
 
         HttpResponse(200, false, patchedProposal, response);
         break;
+      }
       case "DELETE":
         requirePermission(auth, "proposal.manage");
 

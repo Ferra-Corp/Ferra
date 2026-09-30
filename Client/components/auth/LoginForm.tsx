@@ -64,7 +64,7 @@ export function LoginForm() {
         title="Welcome back"
         description="Official Ferra portal login. Enter your details below."
       />
-      <div className="mb-5 flex gap-1 rounded-[4px] border border-[rgba(var(--ink),.15)] bg-[var(--fx-field)] p-1">
+      <div className="mb-5 flex gap-1 rounded-lg border border-[rgba(var(--ink),.15)] bg-(--fx-field) p-1">
         <button
           type="button"
           className={roleButtonClass(role === "staff")}
@@ -80,7 +80,7 @@ export function LoginForm() {
           Client
         </button>
       </div>
-      <form onSubmit={onSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={onSubmit} className="flex flex-col gap-4.5">
         <AuthField
           id="email"
           name="email"

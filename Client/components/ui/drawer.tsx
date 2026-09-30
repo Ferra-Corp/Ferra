@@ -23,17 +23,17 @@ function DrawerContent({
         className={cn(
           "fixed inset-0 z-50 bg-[rgba(var(--ink),.5)]",
           "opacity-[calc(1-var(--drawer-swipe-progress))] transition-opacity duration-300 ease-out",
-          "data-swiping:duration-0 data-starting-style:opacity-0 data-ending-style:opacity-0"
+          "data-ending-style:opacity-0 data-starting-style:opacity-0 data-swiping:duration-0"
         )}
       />
       <DrawerPrimitive.Viewport className="fixed inset-0 z-50 flex items-stretch justify-start">
         <DrawerPrimitive.Popup
           className={cn(
             "relative flex h-full w-64 max-w-[85vw] flex-col overflow-hidden",
-            "border-r border-[rgba(var(--ink),.15)] bg-[var(--fx-bg)] shadow-lg outline-none",
-            "[transform:translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-out",
+            "border-r border-[rgba(var(--ink),.15)] bg-(--fx-bg) shadow-lg outline-none",
+            "transform-[translateX(var(--drawer-swipe-movement-x))] transition-transform duration-300 ease-out",
             "data-swiping:duration-0 data-swiping:select-none",
-            "data-starting-style:[transform:translateX(-100%)] data-ending-style:[transform:translateX(-100%)]",
+            "data-starting-style:transform-[translateX(-100%) data-ending-style:transform-[translateX(-100%)]",
             className
           )}
           {...props}

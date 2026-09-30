@@ -67,4 +67,9 @@ export interface ProposalService {
   getProposal: (proposalId: string) => Promise<Proposal>;
   getProposals: (filters?: ProposalFilters) => Promise<Proposal[]>;
   deleteProposal: (proposalId: string, actingUserId: string) => Promise<void>;
+  respondToProposal: (
+    proposalId: string,
+    clientId: string,
+    status: unknown,
+  ) => Promise<Proposal>;
 }

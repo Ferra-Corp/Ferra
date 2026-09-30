@@ -13,7 +13,11 @@ import {
 } from "recharts"
 import type { Billing } from "@/_lib/Types/billing.types"
 import type { ExchangeRate } from "@/_lib/Types/exchange-rate.types"
-import { buildRateMap, convertToReportingCurrency, REPORTING_CURRENCY } from "./financeMath"
+import {
+  buildRateMap,
+  convertToReportingCurrency,
+  REPORTING_CURRENCY,
+} from "./financeMath"
 
 const REVENUE_COLOR = "#22c55e"
 const EXPENDITURE_COLOR = "#ef4444"
@@ -24,10 +28,13 @@ function monthKey(dateString: string): string {
 
 function monthLabel(key: string): string {
   const [year, month] = key.split("-")
-  return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString(undefined, {
-    month: "short",
-    year: "2-digit",
-  })
+  return new Date(Number(year), Number(month) - 1, 1).toLocaleDateString(
+    undefined,
+    {
+      month: "short",
+      year: "2-digit",
+    }
+  )
 }
 
 export function RevenueExpenditureChart({
@@ -44,7 +51,11 @@ export function RevenueExpenditureChart({
     let skipped = 0
 
     for (const entry of billings) {
-      const converted = convertToReportingCurrency(entry.amount, entry.currency, rateMap)
+      const converted = convertToReportingCurrency(
+        entry.amount,
+        entry.currency,
+        rateMap
+      )
 
       if (converted == null) {
         skipped++
@@ -68,9 +79,9 @@ export function RevenueExpenditureChart({
   }, [billings, rateMap])
 
   return (
-    <div className="rounded-xl border border-[rgba(var(--ink),.12)] bg-[var(--fx-bg)] p-6">
+    <div className="rounded-xl border border-[rgba(var(--ink),.12)] bg-(--fx-bg) p-6">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-semibold text-[var(--fx-text)]">
+        <h2 className="text-lg font-semibold text-(--fx-text)">
           Revenue vs expenditure
         </h2>
         <span className="text-[12px] text-[rgba(var(--ink),.5)]">
@@ -80,16 +91,22 @@ export function RevenueExpenditureChart({
 
       {skippedCount > 0 && (
         <p className="mt-1 text-[12px] text-[rgba(var(--ink),.5)]">
-          {skippedCount} entr{skippedCount === 1 ? "y" : "ies"} excluded — no exchange
-          rate available for its currency yet.
+          {skippedCount} entr{skippedCount === 1 ? "y" : "ies"} excluded — no
+          exchange rate available for its currency yet.
         </p>
       )}
 
-      <div className="mt-4 h-[280px]">
+      <div className="mt-4 h-70">
         {chartData.length > 0 ? (
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={chartData} margin={{ top: 4, right: 8, left: 8, bottom: 0 }}>
-              <CartesianGrid strokeDasharray="3 3" stroke="rgba(var(--ink),.08)" />
+            <BarChart
+              data={chartData}
+              margin={{ top: 4, right: 8, left: 8, bottom: 0 }}
+            >
+              <CartesianGrid
+                strokeDasharray="3 3"
+                stroke="rgba(var(--ink),.08)"
+              />
               <XAxis
                 dataKey="month"
                 stroke="rgba(var(--ink),.4)"
@@ -116,7 +133,12 @@ export function RevenueExpenditureChart({
                 }}
               />
               <Legend wrapperStyle={{ fontSize: 12 }} />
-              <Bar dataKey="revenue" name="Revenue" fill={REVENUE_COLOR} radius={[4, 4, 0, 0]} />
+              <Bar
+                dataKey="revenue"
+                name="Revenue"
+                fill={REVENUE_COLOR}
+                radius={[4, 4, 0, 0]}
+              />
               <Bar
                 dataKey="expenditure"
                 name="Expenditure"
