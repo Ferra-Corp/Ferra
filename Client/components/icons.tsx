@@ -17,3 +17,4 @@ export const MoonIcon = ({ size = 16, className }: IconProps) => (<svg {...base(
 export const SunIcon = ({ size = 16, className }: IconProps) => (<svg {...base(size)} className={className}><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>);
 export const LinkedInIcon = ({ size = 20 }: IconProps) => (<svg {...base(size)}><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" /></svg>);
 export const XIcon = ({ size = 20 }: IconProps) => (<svg {...base(size)}><path d="M4 4l16 16M20 4L4 20" /></svg>);
+export const MenuIcon = ({ size = 20 }: IconProps) => (<svg {...base(size)}><path d="M4 6h16M4 12h16M4 18h16" /></svg>);

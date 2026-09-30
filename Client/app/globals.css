@@ -401,6 +401,36 @@ main {
     border-radius: 20px;
     margin-left: 8px;
   }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .nav-menu-btn {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    margin-left: auto;
+    border-radius: 50%;
+    color: var(--fx-text);
+    background: transparent;
+    transition: background-color 0.2s ease;
+  }
+  .nav-menu-btn:hover {
+    background: rgba(var(--ink), 0.07);
+  }
+  @media (max-width: 760px) {
+    .nav-links {
+      display: none;
+    }
+    .nav-menu-btn {
+      display: inline-flex;
+    }
+  }
   .theme-toggle {
     display: inline-flex;
     align-items: center;
