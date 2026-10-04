@@ -14,7 +14,7 @@ import {
   verifyRefreshToken,
   verifyTwoFactorToken,
 } from "../../Utilities/Jwt";
-import { sendMail } from "../../Utilities/Mail";
+import { MAIL_TEMPLATES, sendTemplateMail } from "../../Utilities/Mail";
 import { hashPassword, verifyPassword } from "../../Utilities/Password";
 import { recordAudit } from "../Audit/audit.instance";
 import {
@@ -38,6 +38,13 @@ import {
 } from "./authentication.types";
 
 const INVALID_CREDENTIALS = "Invalid email or password";
+
+// Security-notification emails link back to the right portal's account page
+// so the recipient can review/change their password or 2FA — staff and
+// client accounts live under different routes.
+function accountSecurityUrl(type: "staff" | "client"): string {
+  return `${REDIRECT_LINK}/${type == "staff" ? "portal" : "client"}/account`;
+}
 
 function generateRecoveryCodes(count: number = 10): string[] {
   const codes: string[] = [];
@@ -224,11 +231,9 @@ export class AuthenticationServ implements AuthenticationService {
         }),
         inviteLink = `${REDIRECT_LINK}/auth/accept-invite?type=staff&token=${token}`;
 
-      const mailResult = await sendMail(
-        email,
-        "You've been invited to Ferracorp Portal",
-        `<p>You've been invited to join the Ferracorp Portal.</p><p><a href="${inviteLink}">Accept your invite</a></p>`,
-      );
+      const mailResult = await sendTemplateMail(email, MAIL_TEMPLATES.STAFF_INVITE, {
+        INVITE_URL: inviteLink,
+      });
 
       return { invite_link: inviteLink, email_sent: mailResult.sent };
     } catch (error) {
@@ -255,11 +260,9 @@ export class AuthenticationServ implements AuthenticationService {
         }),
         inviteLink = `${REDIRECT_LINK}/auth/accept-invite?type=client&token=${token}`;
 
-      const mailResult = await sendMail(
-        email,
-        "You've been invited to Ferracorp Client Portal",
-        `<p>You've been invited to Ferracorp's Client Portal.</p><p><a href="${inviteLink}">Accept your invite</a></p>`,
-      );
+      const mailResult = await sendTemplateMail(email, MAIL_TEMPLATES.CLIENT_INVITE, {
+        INVITE_URL: inviteLink,
+      });
 
       return { invite_link: inviteLink, email_sent: mailResult.sent };
     } catch (error) {
@@ -460,11 +463,9 @@ export class AuthenticationServ implements AuthenticationService {
         user_id: ownerId,
       });
 
-      await sendMail(
-        email,
-        "A recovery code was used on your account",
-        "<p>A two-factor recovery code was just used to sign in to your Ferracorp account. If this wasn't you, contact us immediately.</p>",
-      );
+      await sendTemplateMail(email, MAIL_TEMPLATES.TWO_FACTOR_RECOVERY_CODE_USED, {
+        SECURITY_URL: accountSecurityUrl(ownerType),
+      });
 
       return true;
     }
@@ -556,11 +557,9 @@ export class AuthenticationServ implements AuthenticationService {
         user_id: actor.sub,
       });
 
-      await sendMail(
-        record.email,
-        "Two-factor authentication enabled",
-        "<p>Two-factor authentication has been enabled on your Ferracorp account.</p>",
-      );
+      await sendTemplateMail(record.email, MAIL_TEMPLATES.TWO_FACTOR_ENABLED, {
+        SECURITY_URL: accountSecurityUrl(actor.type),
+      });
 
       // record was fetched before confirmStaffTwoFactor/confirmClientTwoFactor
       // updated the DB, so it still reads as not-yet-configured — override it
@@ -722,11 +721,9 @@ export class AuthenticationServ implements AuthenticationService {
         user_id: actor.sub,
       });
 
-      await sendMail(
-        record.email,
-        "Two-factor authentication disabled",
-        "<p>Two-factor authentication has been disabled on your Ferracorp account. If you didn't do this, contact us immediately.</p>",
-      );
+      await sendTemplateMail(record.email, MAIL_TEMPLATES.TWO_FACTOR_DISABLED, {
+        SECURITY_URL: accountSecurityUrl(actor.type),
+      });
 
       // record was fetched before disableStaffTwoFactor/disableClientTwoFactor
       // cleared the DB flag, so override it before minting a fresh token.
@@ -782,11 +779,9 @@ export class AuthenticationServ implements AuthenticationService {
         user_id: actingStaffId,
       });
 
-      await sendMail(
-        record.email,
-        "Two-factor authentication disabled",
-        "<p>Two-factor authentication has been disabled on your Ferracorp account by an administrator. If you didn't request this, contact us immediately.</p>",
-      );
+      await sendTemplateMail(record.email, MAIL_TEMPLATES.TWO_FACTOR_ADMIN_DISABLED, {
+        SECURITY_URL: accountSecurityUrl(target.type),
+      });
 
       return { disabled: true };
     } catch (error) {
@@ -816,11 +811,9 @@ export class AuthenticationServ implements AuthenticationService {
         }),
         resetLink = `${REDIRECT_LINK}/auth/reset-password?type=staff&token=${token}`;
 
-      await sendMail(
-        staff.email,
-        "Reset your Ferracorp password",
-        `<p>Click the link below to reset your Ferracorp password.</p><p><a href="${resetLink}">Reset your password</a></p>`,
-      );
+      await sendTemplateMail(staff.email, MAIL_TEMPLATES.STAFF_PASSWORD_RESET, {
+        RESET_URL: resetLink,
+      });
 
       return genericResult;
     } catch (error) {
@@ -850,11 +843,9 @@ export class AuthenticationServ implements AuthenticationService {
         }),
         resetLink = `${REDIRECT_LINK}/auth/reset-password?type=client&token=${token}`;
 
-      await sendMail(
-        client.email,
-        "Reset your Ferracorp password",
-        `<p>Click the link below to reset your Ferracorp password.</p><p><a href="${resetLink}">Reset your password</a></p>`,
-      );
+      await sendTemplateMail(client.email, MAIL_TEMPLATES.CLIENT_PASSWORD_RESET, {
+        RESET_URL: resetLink,
+      });
 
       return genericResult;
     } catch (error) {
@@ -913,11 +904,9 @@ export class AuthenticationServ implements AuthenticationService {
           user_id: staff.id,
         });
 
-        await sendMail(
-          staff.email,
-          "Your password was changed",
-          "<p>Your Ferracorp account password was just changed. If you didn't do this, contact us immediately.</p>",
-        );
+        await sendTemplateMail(staff.email, MAIL_TEMPLATES.PASSWORD_CHANGED, {
+          SECURITY_URL: accountSecurityUrl("staff"),
+        });
 
         return await this.buildStaffAuthResponse(staff);
       }
@@ -955,11 +944,9 @@ export class AuthenticationServ implements AuthenticationService {
         user_id: client.id,
       });
 
-      await sendMail(
-        client.email,
-        "Your password was changed",
-        "<p>Your Ferracorp account password was just changed. If you didn't do this, contact us immediately.</p>",
-      );
+      await sendTemplateMail(client.email, MAIL_TEMPLATES.PASSWORD_CHANGED, {
+        SECURITY_URL: accountSecurityUrl("client"),
+      });
 
       return this.buildClientAuthResponse(client);
     } catch (error) {
@@ -1047,11 +1034,9 @@ export class AuthenticationServ implements AuthenticationService {
         user_id: actor.sub,
       });
 
-      await sendMail(
-        record.email,
-        "Your password was changed",
-        "<p>Your Ferracorp account password was just changed. If you didn't do this, contact us immediately.</p>",
-      );
+      await sendTemplateMail(record.email, MAIL_TEMPLATES.PASSWORD_CHANGED, {
+        SECURITY_URL: accountSecurityUrl(actor.type),
+      });
 
       return actor.type == "staff"
         ? await this.buildStaffAuthResponse(record as StaffAuthRecord)

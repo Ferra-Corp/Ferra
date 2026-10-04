@@ -11,6 +11,7 @@ export type Project = {
   photo_url: string | null;
   scope: ProjectScope;
   status: ProjectStatus;
+  featured: boolean;
   client_id: string | null;
   budget: number | null;
   compute_cost_to_date: number | null;
@@ -47,6 +48,7 @@ export type createProjectDTO = Pick<Project, "name" | "scope"> &
       | "public_url"
       | "public_category"
       | "display_order"
+      | "featured"
     >
   >;
 export type updateProjectDTO = Partial<createProjectDTO>;
@@ -68,6 +70,7 @@ export interface ProjectRepository {
   getProjectsWithRailwayId: () => Promise<Project[]>;
   incrementComputeCost: (projectId: string, amount: number) => Promise<void>;
   deleteProject: (projectId: string) => Promise<void>;
+  clearFeaturedProjects: (exceptProjectId?: string) => Promise<void>;
 }
 
 export interface ProjectService {
@@ -82,6 +85,8 @@ export interface ProjectService {
   ) => Promise<ProjectWithHealth>;
   getProject: (projectId: string) => Promise<ProjectWithHealth>;
   getProjects: (filters?: ProjectFilters) => Promise<ProjectWithHealth[]>;
-  getProjectComputeHistory: (projectId: string) => Promise<ComputeHistoryPoint[]>;
+  getProjectComputeHistory: (
+    projectId: string,
+  ) => Promise<ComputeHistoryPoint[]>;
   deleteProject: (projectId: string, actingUserId: string) => Promise<void>;
 }

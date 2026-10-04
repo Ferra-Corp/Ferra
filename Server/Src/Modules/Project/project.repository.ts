@@ -13,7 +13,7 @@ export class ProjectRepo implements ProjectRepository {
   async createProject(details: createProjectDTO): Promise<Project> {
     try {
       const sqlString =
-          "INSERT INTO project(name,description,photo_url,scope,status,client_id,budget,compute_cost_to_date,railway_project_id,start_date,end_date,is_published,public_tagline,public_url,public_category,display_order) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16) RETURNING *",
+          "INSERT INTO project(name,description,photo_url,scope,status,client_id,budget,compute_cost_to_date,railway_project_id,start_date,end_date,is_published,public_tagline,public_url,public_category,display_order,featured) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17) RETURNING *",
         sqlQuery = await this.pg.query(sqlString, [
           details.name,
           details.description ?? null,
@@ -31,6 +31,7 @@ export class ProjectRepo implements ProjectRepository {
           details.public_url ?? null,
           details.public_category ?? null,
           details.display_order ?? null,
+          details.featured ?? false,
         ]);
 
       if (!sqlQuery) throw new Error("SQL Query error");
@@ -145,6 +146,26 @@ export class ProjectRepo implements ProjectRepository {
       const sqlString =
           "UPDATE project SET deleted_at=CURRENT_TIMESTAMP WHERE id=$1 AND deleted_at IS NULL",
         sqlQuery = await this.pg.query(sqlString, [projectId]);
+
+      if (!sqlQuery) throw new Error("SQL Query error");
+    } catch (error) {
+      throw error;
+    }
+  }
+
+  // Only one project may be featured at a time — called before setting a new
+  // one, so the single-click toggle doesn't require manually unfeaturing the
+  // old one first. The partial unique index on (featured) WHERE featured is
+  // the actual guarantee; this just keeps the UX a one-step action.
+  async clearFeaturedProjects(exceptProjectId?: string): Promise<void> {
+    try {
+      const sqlString = exceptProjectId
+          ? "UPDATE project SET featured=false, updated_at=CURRENT_TIMESTAMP WHERE featured=true AND id!=$1 AND deleted_at IS NULL"
+          : "UPDATE project SET featured=false, updated_at=CURRENT_TIMESTAMP WHERE featured=true AND deleted_at IS NULL",
+        sqlQuery = await this.pg.query(
+          sqlString,
+          exceptProjectId ? [exceptProjectId] : [],
+        );
 
       if (!sqlQuery) throw new Error("SQL Query error");
     } catch (error) {

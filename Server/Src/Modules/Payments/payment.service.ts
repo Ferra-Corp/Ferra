@@ -6,7 +6,7 @@ import { invoiceRepo } from "../Client/Invoices/invoice.instance";
 import { currencyRepo } from "../Currency/currency.instance";
 import { exchangeRateRepo } from "../Exchange Rates/exchange-rate.instance";
 import { ServiceError } from "../../Utilities/Http";
-import { sendMail } from "../../Utilities/Mail";
+import { MAIL_TEMPLATES, sendTemplateMail } from "../../Utilities/Mail";
 import {
   initializeTransaction,
   verifyTransaction,
@@ -183,10 +183,13 @@ export class PaymentServ implements PaymentService {
         });
       }
 
-      const mailResult = await sendMail(
+      const mailResult = await sendTemplateMail(
         email,
-        "Payment request from Ferracorp",
-        `<p>You have a pending payment request${invoiceId ? ` for invoice ${invoiceId}` : ""}.</p><p><a href="${paystackResult.authorization_url}">Complete your payment</a></p>`,
+        MAIL_TEMPLATES.PAYMENT_REQUEST,
+        {
+          invoice_id: invoiceId ?? "",
+          authorization_url: paystackResult.authorization_url,
+        },
       );
 
       return { payment, email_sent: mailResult.sent };
@@ -249,7 +252,8 @@ export class PaymentServ implements PaymentService {
 
   async getPayment(paymentId: string): Promise<Payment> {
     try {
-      if (!paymentId) throw new ServiceError("Payment id must be provided", 400);
+      if (!paymentId)
+        throw new ServiceError("Payment id must be provided", 400);
 
       const payment = await this.repo.getPayment(paymentId);
 

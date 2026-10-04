@@ -2,8 +2,14 @@ import { Database } from "../../Config/Database";
 import { recordAudit } from "../Audit/audit.instance";
 import { ServiceError } from "../../Utilities/Http";
 import { emitProjectHealth } from "../../Utilities/Socket";
-import { ComputeHistoryPoint, fetchRailwayUsageHistory } from "../../Utilities/Railway";
-import { buildProjectHealthPayload, computeProjectHealth } from "./project.health";
+import {
+  ComputeHistoryPoint,
+  fetchRailwayUsageHistory,
+} from "../../Utilities/Railway";
+import {
+  buildProjectHealthPayload,
+  computeProjectHealth,
+} from "./project.health";
 import {
   Project,
   ProjectFilters,
@@ -33,6 +39,7 @@ const editableFields: (keyof createProjectDTO)[] = [
   "public_url",
   "public_category",
   "display_order",
+  "featured",
 ];
 
 async function attachHealth(
@@ -44,10 +51,7 @@ async function attachHealth(
   return { ...project, health: health ?? "green" };
 }
 
-async function broadcastHealth(
-  db: Database,
-  project: Project,
-): Promise<void> {
+async function broadcastHealth(db: Database, project: Project): Promise<void> {
   const payload = await buildProjectHealthPayload(db, project.id);
 
   if (payload) emitProjectHealth(payload);
@@ -64,7 +68,8 @@ export class ProjectServ implements ProjectService {
     actingUserId: string,
   ): Promise<ProjectWithHealth> {
     try {
-      if (!details) throw new ServiceError("Project details must be provided", 400);
+      if (!details)
+        throw new ServiceError("Project details must be provided", 400);
 
       for (let key of requiredCreateFields) {
         const value = details[key];
@@ -78,6 +83,10 @@ export class ProjectServ implements ProjectService {
           "client_id is required when scope is external",
           400,
         );
+
+      // Only one project may be featured at a time — unfeature whichever one
+      // currently is before inserting this one, so the toggle is one step.
+      if (details.featured) await this.repo.clearFeaturedProjects();
 
       const newProject = await this.repo.createProject(details);
 
@@ -104,7 +113,10 @@ export class ProjectServ implements ProjectService {
   ): Promise<ProjectWithHealth> {
     try {
       if (!projectId || !details)
-        throw new ServiceError("Project id and new project details must be provided", 400);
+        throw new ServiceError(
+          "Project id and new project details must be provided",
+          400,
+        );
 
       const currentProject = await this.repo.getProject(projectId);
 
@@ -135,6 +147,11 @@ export class ProjectServ implements ProjectService {
       if (Object.keys(filteredDetails).length <= 0)
         return await attachHealth(this.db, currentProject);
 
+      // Same one-step toggle as createProject — unfeature any other project
+      // before this one claims the slot.
+      if (filteredDetails.featured === true)
+        await this.repo.clearFeaturedProjects(projectId);
+
       const updatedProject = await this.repo.editProject(
         projectId,
         filteredDetails as updateProjectDTO,
@@ -159,7 +176,8 @@ export class ProjectServ implements ProjectService {
 
   async getProject(projectId: string): Promise<ProjectWithHealth> {
     try {
-      if (!projectId) throw new ServiceError("Project id must be provided", 400);
+      if (!projectId)
+        throw new ServiceError("Project id must be provided", 400);
 
       const project = await this.repo.getProject(projectId);
 
@@ -183,9 +201,12 @@ export class ProjectServ implements ProjectService {
     }
   }
 
-  async getProjectComputeHistory(projectId: string): Promise<ComputeHistoryPoint[]> {
+  async getProjectComputeHistory(
+    projectId: string,
+  ): Promise<ComputeHistoryPoint[]> {
     try {
-      if (!projectId) throw new ServiceError("Project id must be provided", 400);
+      if (!projectId)
+        throw new ServiceError("Project id must be provided", 400);
 
       const project = await this.repo.getProject(projectId);
 
@@ -201,7 +222,8 @@ export class ProjectServ implements ProjectService {
 
   async deleteProject(projectId: string, actingUserId: string): Promise<void> {
     try {
-      if (!projectId) throw new ServiceError("Project id must be provided", 400);
+      if (!projectId)
+        throw new ServiceError("Project id must be provided", 400);
 
       const currentProject = await this.repo.getProject(projectId);
 
