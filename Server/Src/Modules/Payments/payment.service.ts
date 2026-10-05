@@ -1,5 +1,5 @@
 import crypto from "node:crypto";
-import { SERVER_PUBLIC_URL } from "../../Config/Env";
+import { REDIRECT_LINK, SERVER_PUBLIC_URL } from "../../Config/Env";
 import { recordAudit } from "../Audit/audit.instance";
 import { clientRepo } from "../Client/Definition/client.instance";
 import { invoiceRepo } from "../Client/Invoices/invoice.instance";
@@ -131,7 +131,8 @@ export class PaymentServ implements PaymentService {
         throw new ServiceError("SERVER_PUBLIC_URL not configured", 500);
 
       const reference = `pay_${crypto.randomUUID()}`,
-        callbackUrl = `${SERVER_PUBLIC_URL}/api/payment/callback?reference=${reference}`;
+        callbackUrl = `${SERVER_PUBLIC_URL}/api/payment/callback?reference=${reference}`,
+        clientCallbackUrl = `${REDIRECT_LINK}/client/payments`;
 
       const paystackResult = await initializeTransaction({
         email,
@@ -139,7 +140,7 @@ export class PaymentServ implements PaymentService {
         decimalPlaces: paystackCurrency.decimal_places,
         currency: paystackCurrency.code,
         reference,
-        callback_url: callbackUrl,
+        callback_url: clientCallbackUrl,
         metadata: dto.metadata,
       });
 

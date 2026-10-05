@@ -1,4 +1,4 @@
-import { PAYSTACK_SECRET_KEY } from "../Config/Env";
+import { PAYSTACK_SECRET_KEY, REDIRECT_LINK } from "../Config/Env";
 import { ServiceError } from "./Http";
 
 const PAYSTACK_BASE_URL = "https://api.paystack.co";
