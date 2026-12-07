@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import Image from "next/image"
+import { isOptimizableImage } from "@/lib/utils"
 import { ImageOff, Pencil, Plus, Star, Trash2, Upload, X } from "lucide-react"
 import { usePortalTestimonial } from "@/_lib/Contexts/PortalTestimonialContext"
 import { useAuth } from "@/_lib/Contexts/AuthContext"
@@ -284,7 +285,7 @@ function TestimonialFormDialog({
                     alt=""
                     width={56}
                     height={56}
-                    unoptimized={profileUrl.startsWith("blob:")}
+                    unoptimized={!isOptimizableImage(profileUrl)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -497,6 +498,7 @@ export function PortalTestimonials() {
                   {testimonial.profile_url ? (
                     <Image
                       src={testimonial.profile_url}
+                      unoptimized={!isOptimizableImage(testimonial.profile_url)}
                       alt={testimonial.name}
                       width={48}
                       height={48}

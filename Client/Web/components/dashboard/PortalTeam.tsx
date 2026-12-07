@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import Image from "next/image"
+import { isOptimizableImage } from "@/lib/utils"
 import { ImageOff, Pencil, Plus, Trash2, Upload, X } from "lucide-react"
 import { usePortalTeam } from "@/_lib/Contexts/PortalTeamContext"
 import { useAuth } from "@/_lib/Contexts/AuthContext"
@@ -199,7 +200,7 @@ function MemberFormDialog({
                     alt=""
                     width={56}
                     height={56}
-                    unoptimized={photoUrl.startsWith("blob:")}
+                    unoptimized={!isOptimizableImage(photoUrl)}
                     className="h-full w-full object-cover"
                   />
                 ) : (
@@ -413,6 +414,7 @@ export function PortalTeam() {
                   {member.photo_url ? (
                     <Image
                       src={member.photo_url}
+                      unoptimized={!isOptimizableImage(member.photo_url)}
                       alt={member.full_name}
                       width={48}
                       height={48}

@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { isOptimizableImage } from "@/lib/utils"
 import { Corners } from "./Corners"
 import { muted } from "./ui"
 import { testimonialByline } from "@/_lib/Server/testimonials"
@@ -59,6 +60,7 @@ export function TestimonialCards({ testimonials }: { testimonials: Testimonial[]
                   fill
                   sizes="36px"
                   style={{ objectFit: "cover" }}
+                  unoptimized={!isOptimizableImage(t.profile_url)}
                 />
               </span>
             )}

@@ -1,6 +1,7 @@
 import Image from "next/image"
 import { Corners } from "./Corners"
 import { StaticImport } from "next/dist/shared/lib/get-img-props"
+import { isOptimizableImage } from "@/lib/utils"
 
 type ImageSlotProps = {
   src?: string | StaticImport
@@ -26,6 +27,7 @@ export function ImageSlot({
           fill
           sizes="(max-width: 760px) 100vw, 50vw"
           style={{ objectFit: "cover" }}
+          unoptimized={typeof src == "string" && !isOptimizableImage(src)}
         />
       ) : (
         <div className="slot-empty">{placeholder}</div>
