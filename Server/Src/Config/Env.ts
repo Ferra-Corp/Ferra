@@ -1,12 +1,15 @@
 import dotenv from "dotenv";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 
-const __filename = fileURLToPath(import.meta.url),
-  __dirname = path.dirname(__filename);
-
+// The .env file lives next to this file. Under tsx (dev) __dirname is
+// Src/Config; in the compiled bundle (npm start) it's dist/, so the second
+// path covers that. On Railway neither file exists and vars come from the
+// environment directly; a missing file is skipped, not an error.
 dotenv.config({
-  path: path.join(__dirname, ".env"),
+  path: [
+    path.join(__dirname, ".env"),
+    path.join(process.cwd(), "Src", "Config", ".env"),
+  ],
 });
 
 export const DATABASE_URL = process.env.DATABASE_URL,

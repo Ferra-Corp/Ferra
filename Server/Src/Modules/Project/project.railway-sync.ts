@@ -3,10 +3,25 @@ import { estimateUsageCost, fetchRailwayUsage } from "../../Utilities/Railway";
 import { emitProjectCompute } from "../../Utilities/Socket";
 import { Info, Warning } from "../../Utilities/Logger";
 
-const SYNC_INTERVAL_MS = 10_000;
-const SYNC_INTERVAL_SECONDS = SYNC_INTERVAL_MS / 1000;
+const SYNC_INTERVAL_MS = 30_000;
+// fetchRailwayUsage only looks back 5 minutes, so never bill a single reading
+// for longer than that (e.g. after the server was asleep or the API was down).
+const MAX_ACCRUAL_SECONDS = 5 * 60;
+
+let sweepInFlight = false,
+  lastSweepAt: number | null = null;
 
 export async function runRailwaySync(): Promise<void> {
+  // Billed by real elapsed time rather than the nominal interval, so a skipped
+  // or delayed tick doesn't under-count the accrued cost.
+  const now = Date.now(),
+    elapsedSeconds = Math.min(
+      lastSweepAt == null ? SYNC_INTERVAL_MS / 1000 : (now - lastSweepAt) / 1000,
+      MAX_ACCRUAL_SECONDS,
+    );
+
+  lastSweepAt = now;
+
   const linkedProjects = await projectRepo.getProjectsWithRailwayId();
 
   if (linkedProjects.length <= 0) return;
@@ -21,7 +36,7 @@ export async function runRailwaySync(): Promise<void> {
       const costIncrement = estimateUsageCost(
         usage.cpu_usage,
         usage.memory_usage_gb,
-        SYNC_INTERVAL_SECONDS,
+        elapsedSeconds,
       );
 
       if (costIncrement > 0)
@@ -43,9 +58,18 @@ export async function runRailwaySync(): Promise<void> {
 
 export function startRailwaySync(): void {
   setInterval(() => {
-    runRailwaySync().catch((error) =>
-      Warning(`Railway sync sweep failed: ${(error as Error).message}`),
-    );
+    // A slow Railway API must not let sweeps stack up on top of each other.
+    if (sweepInFlight) return;
+
+    sweepInFlight = true;
+
+    runRailwaySync()
+      .catch((error) =>
+        Warning(`Railway sync sweep failed: ${(error as Error).message}`),
+      )
+      .finally(() => {
+        sweepInFlight = false;
+      });
   }, SYNC_INTERVAL_MS);
 
   Info("Railway compute sync scheduled");

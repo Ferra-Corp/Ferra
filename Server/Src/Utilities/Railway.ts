@@ -74,6 +74,8 @@ type MetricsResult = {
   values: { ts: number; value: number }[];
 }[];
 
+const RAILWAY_API_TIMEOUT_MS = 8_000;
+
 async function railwayGraphQL<T>(
   token: string | undefined,
   query: string,
@@ -92,6 +94,8 @@ async function railwayGraphQL<T>(
         "Project-Access-Token": token,
       },
       body: JSON.stringify({ query, variables }),
+      // Without a timeout a hung request (and its sweep) lives forever.
+      signal: AbortSignal.timeout(RAILWAY_API_TIMEOUT_MS),
     });
 
     const body = await response.json().catch(() => null);

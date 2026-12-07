@@ -35,29 +35,62 @@ export class RepositoryError extends Error {
   }
 }
 
+// Every endpoint takes small JSON (file uploads go straight to Cloudinary from
+// the browser), so anything bigger is refused rather than held in memory.
+const MAX_REQUEST_BODY_BYTES = 1024 * 1024;
+
 export function getRequestBody(request: IncomingMessage): Promise<any> {
   return new Promise((resolve, reject) => {
-    try {
-      let unparsedRequestBody: string = "";
+    const tooLarge = () =>
+      new MiddlewareError("Request body is too large", 413);
 
-      request.on("data", (data: Buffer) => {
-        unparsedRequestBody += data.toString();
-      });
-
-      request.on("error", reject);
-
-      request.on("end", () => {
-        try {
-          const parsedRequestBody = JSON.parse(unparsedRequestBody || "{}");
-
-          resolve(parsedRequestBody);
-        } catch (error) {
-          reject(error);
-        }
-      });
-    } catch (error) {
-      reject(error);
+    // Reject up front when the client says how big the body is.
+    if (Number(request.headers["content-length"]) > MAX_REQUEST_BODY_BYTES) {
+      request.resume();
+      return reject(tooLarge());
     }
+
+    const chunks: Buffer[] = [];
+    let receivedBytes = 0,
+      settled = false;
+
+    const onData = (data: Buffer) => {
+      receivedBytes += data.length;
+
+      if (receivedBytes > MAX_REQUEST_BODY_BYTES) {
+        settled = true;
+        chunks.length = 0;
+        // Keep reading but stop storing, so the 413 can still be sent.
+        request.off("data", onData);
+        request.resume();
+        return reject(tooLarge());
+      }
+
+      chunks.push(data);
+    };
+
+    request.on("data", onData);
+
+    request.on("error", (error) => {
+      if (settled) return;
+      settled = true;
+      reject(error);
+    });
+
+    request.on("end", () => {
+      if (settled) return;
+      settled = true;
+
+      try {
+        // Decoded once at the end: chunk-by-chunk toString() can split a
+        // multi-byte UTF-8 character across two chunks.
+        const unparsedRequestBody = Buffer.concat(chunks).toString("utf8");
+
+        resolve(JSON.parse(unparsedRequestBody || "{}"));
+      } catch (error) {
+        reject(error);
+      }
+    });
   });
 }
 

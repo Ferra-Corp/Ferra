@@ -1,19 +1,21 @@
 import chalk from "chalk";
 
-const date = new Date();
+// Called per log line: a Date created once at import would stamp every line
+// with the server's start time.
+const timestamp = () => new Date().toString();
 
 export const Info = (message: string) => {
     process.stdout.write(
-      `${chalk.blueBright.underline(`Info[${date.toString()}]`)}: ${chalk.whiteBright(message)}\n`,
+      `${chalk.blueBright.underline(`Info[${timestamp()}]`)}: ${chalk.whiteBright(message)}\n`,
     );
   },
   Warning = (message: string) => {
     process.stdout.write(
-      `${chalk.yellowBright.underline(`Warning[${date.toString()}]`)}: ${chalk.whiteBright(message)}\n`,
+      `${chalk.yellowBright.underline(`Warning[${timestamp()}]`)}: ${chalk.whiteBright(message)}\n`,
     );
   },
   ErrorMsg = (error: Error) => {
     process.stdout.write(
-      `${chalk.redBright.underline(`Error[${date.toString()}]`)}: ${error.message}\n`,
+      `${chalk.redBright.underline(`Error[${timestamp()}]`)}: ${error.message}\n`,
     );
   };
